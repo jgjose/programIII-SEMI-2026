@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14202b" />
+    <title>Termal | Conversor de temperatura</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <div class="topline">
+        <div class="container d-flex justify-content-between"><span>Laboratorio de Programación III</span><span>UGB <i
+                    class="bi bi-arrow-up-right"></i></span></div>
+    </div>
+    <nav class="navbar">
+        <div class="container"><a class="brand" href="#"><span class="brand-mark">T</span><span>Termal<span
+                        class="brand-slash">/</span></span></a><span class="nav-note"><span class="status-dot"></span>
+                Sistema de inferencia activo</span></div>
+    </nav>
+
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="eyebrow"><span class="eyebrow-line"></span> Interconversión de temperatura</div>
+            <h1>Tres escalas.<br />Seis conversiones.</h1>
+            <p class="hero-copy">Convierte entre Celsius, Fahrenheit y Kelvin. Las redes neuronales estiman Fahrenheit y
+                Kelvin a partir de Celsius.</p>
+            <div class="hero-meta"><span>Python + Keras</span><span>Modelos .h5</span><span>Inferencia local</span>
+            </div>
+
+            <div class="ribbon" aria-hidden="true">
+                <div class="ribbon-bar"></div>
+                <div class="ribbon-marks">
+                    <span class="mark-freeze">Congela<b>0 °C · 32 °F · 273,15 K</b></span>
+                    <span class="mark-boil">Hierve<b>100 °C · 212 °F · 373,15 K</b></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container content-wrap">
+        <div class="section-heading"><span>Convertidor</span><span class="section-rule"></span><span
+                class="mono">Entrada y resultado</span></div>
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-7">
+                <section class="panel converter-panel">
+                    <div class="panel-top">
+                        <div><span class="micro-label">Entrada</span>
+                            <h2>Temperatura base</h2>
+                        </div>
+                    </div>
+                    <form id="formConverter" novalidate>
+                        <label for="inputValue" class="field-label">Valor de entrada</label>
+                        <div class="input-wrap"><input id="inputValue" type="number" step="any" placeholder="25.0"
+                                required autofocus /><span class="input-unit" id="inputUnit">°C</span></div>
+                        <div class="field-hint">Introduce la temperatura en la escala de origen seleccionada.</div>
+                        <label for="originSelect" class="field-label select-label">Unidad de origen</label>
+                        <div class="select-wrap"><select id="originSelect">
+                                <option value="celsius">Celsius (°C)</option>
+                                <option value="fahrenheit">Fahrenheit (°F)</option>
+                                <option value="kelvin">Kelvin (K)</option>
+                            </select><i class="bi bi-chevron-down"></i></div>
+                        <label for="unitSelect" class="field-label select-label">Unidad de destino</label>
+                        <div class="select-wrap"><select id="unitSelect">
+                                <option value="fahrenheit">Fahrenheit (°F)</option>
+                                <option value="kelvin">Kelvin (K)</option>
+                                <option value="celsius">Celsius (°C)</option>
+                            </select><i class="bi bi-chevron-down"></i></div>
+                        <div class="model-note"><span class="model-indicator"></span><span id="methodLabel">Modelo
+                                activo</span><strong id="modelName">modelo_f.h5</strong></div>
+                        <button type="submit" id="btnConvertir" class="convert-button"><span id="btnText">Convertir
+                                temperatura <i class="bi bi-arrow-right"></i></span><span id="btnSpinner"
+                                class="d-none"><span
+                                    class="spinner-border spinner-border-sm me-2"></span>Procesando</span></button>
+                    </form>
+                </section>
+            </div>
+            <div class="col-12 col-lg-5">
+                <section class="panel result-panel d-none" id="resultPanel" aria-live="polite">
+                    <div class="panel-top">
+                        <div><span class="micro-label">Predicción</span>
+                            <h2>Resultado estimado</h2>
+                        </div><span class="result-mark"><i class="bi bi-thermometer-half"></i></span>
+                    </div>
+                    <div class="result-display"><span class="result-caption" id="resultMethod">Predicción
+                            neuronal</span>
+                        <div class="result-number" id="resultValue">—</div><span class="result-unit"
+                            id="resultUnit">°F</span>
+                    </div>
+                    <div class="result-details">
+                        <div><span>Entrada</span><strong id="cmpCelsius">—</strong><small id="cmpInputUnit">°C</small>
+                        </div>
+                        <div><span>Fórmula de referencia</span><strong id="cmpFormula">—</strong><small
+                                id="formulaUnit">°F</small></div>
+                    </div>
+                    <div class="error-line"><span>Diferencia absoluta</span><strong id="errorBadge">—</strong></div>
+                </section>
+                <section class="empty-state" id="emptyState"><span class="empty-symbol">[ + ]</span>
+                    <h3>Esperando una temperatura</h3>
+                    <p>Escribe un valor y pulsa «Convertir temperatura» para ver el resultado aquí.</p>
+                    <div class="empty-foot">Sin conversiones todavía</div>
+                </section>
+                <div class="notice"><i class="bi bi-info-circle"></i>
+                    <p>Fahrenheit y Kelvin utilizan los modelos neuronales entrenados con Celsius. Celsius como destino
+                        utiliza la conversión matemática; la referencia permite comparar el resultado.</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="history-section d-none" id="historialCard">
+            <div class="section-heading"><span>Historial</span><span class="section-rule"></span><button id="btnLimpiar"
+                    class="clear-button">Limpiar <i class="bi bi-trash3"></i></button></div>
+            <div class="panel history-panel">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Entrada</th>
+                                <th>Conversión</th>
+                                <th>Resultado</th>
+                                <th>Referencia</th>
+                                <th>Diferencia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historialBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <div id="errorPanel" class="error-panel d-none" role="alert"><i class="bi bi-exclamation-triangle"></i><span
+                id="errorMsg"></span></div>
+    </main>
+
+    <footer>
+        <div class="container footer-inner"><span>Termal<span class="brand-slash">/</span> Laboratorio de
+                conversión</span><span>Programación III <b>·</b> 2026</span><span>Hecho para aprender <i
+                    class="bi bi-lightning-charge"></i></span></div>
+    </footer>
+    <script src="app.js"></script>
+</body>
+
+</html>
