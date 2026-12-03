@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Usuarios del sistema{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block body_content %}
+<div class="container-fluid py-4">
+
+    <div class="dash-head">
+        <div>
+            <h1><i class="bi bi-people me-2"></i>Usuarios del sistema</h1>
+            <p>Gestiona los usuarios de todas las sucursales</p>
+        </div>
+        <a href="{{ url_for('admin.usuario_nuevo') }}" class="btn btn-success">
+            <i class="bi bi-plus-lg me-1"></i>Nuevo usuario
+        </a>
+    </div>
+
+    <section class="dash-panel">
+        <div class="dash-panel-head">
+            <h2>Listado de usuarios</h2>
+            <span class="tag">{{ usuarios|length }} usuarios</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Sucursal</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td>
+                        <span class="dash-suc-name">{{ u.nombre }}</span>
+                        {% if u.id == current_user.id %}
+                        <span class="badge bg-primary-subtle text-primary ms-1">Tú</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.usuario }}</td>
+                    <td>{{ u.email or '—' }}</td>
+                    <td>
+                        {% if u.rol == 'owner' %}
+                        <span class="badge bg-dark">Admin</span>
+                        {% elif u.rol == 'supervisor' %}
+                        <span class="badge bg-warning">Supervisor</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Empleado</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.sucursal.nombre if u.sucursal else 'Todas' }}</td>
+                    <td>
+                        {% if u.estado == 'Activo' %}
+                        <span class="badge bg-success-subtle text-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{{ url_for('admin.usuario_editar', user_id=u.id) }}"
+                                class="btn btn-sm btn-outline-primary" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-info" title="Cambiar contraseña"
+                                data-user-id="{{ u.id }}" data-user-nombre="{{ u.nombre }}"
+                                onclick="abrirModalPasswordDesdeBoton(this)">
+                                <i class="bi bi-key"></i>
+                            </button>
+                            {% if u.id != current_user.id %}
+                            <form method="POST" action="{{ url_for('admin.usuario_toggle_estado', user_id=u.id) }}"
+                                class="d-inline" data-user-nombre="{{ u.nombre }}"
+                                onsubmit="return confirmarToggleUsuario(this)">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                    class="btn btn-sm btn-outline-{{ 'warning' if u.estado == 'Activo' else 'success' }}"
+                                    title="{{ 'Desactivar' if u.estado == 'Activo' else 'Activar' }}">
+                                    <i
+                                        class="bi bi-{{ 'pause-circle' if u.estado == 'Activo' else 'play-circle' }}"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        No hay usuarios registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+</div>
+
+{# ============ MODAL: Resetear contraseña ============ #}
+<div id="modalPassword" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3><i class="bi bi-key me-2"></i>Cambiar contraseña</h3>
+            <button type="button" class="btn-close-modal" onclick="cerrarModalPassword()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form method="POST" id="formPassword" class="modal-body">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <p class="text-muted small mb-3">
+                Usuario: <strong id="modalPasswordNombre">—</strong>
+            </p>
+
+            <label class="form-label">Nueva contraseña *</label>
+            <input type="password" name="password" id="modalPasswordInput" class="form-control mb-2" required
+                minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+
+            <label class="form-label">Confirmar contraseña *</label>
+            <input type="password" name="confirmar" id="modalPasswordConfirmar" class="form-control mb-3" required
+                minlength="6" autocomplete="new-password" placeholder="Repetir la contraseña">
+
+            <div id="modalPasswordError" class="alert alert-danger small mb-3" style="display:none;"></div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-secondary"
+                    onclick="cerrarModalPassword()">Cancelar</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-lg me-1"></i>Cambiar contraseña
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function abrirModalPassword(userId, nombre) {
+        document.getElementById('formPassword').action = '/admin/usuarios/' + userId + '/resetear-password';
+        document.getElementById('modalPasswordNombre').textContent = nombre;
+        document.getElementById('modalPasswordInput').value = '';
+        document.getElementById('modalPasswordConfirmar').value = '';
+        document.getElementById('modalPasswordError').style.display = 'none';
+        document.getElementById('modalPassword').style.display = 'flex';
+        setTimeout(() => document.getElementById('modalPasswordInput').focus(), 100);
+    }
+
+    // Wrapper seguro: lee los datos desde el botón (no desde un onclick inline)
+    function abrirModalPasswordDesdeBoton(boton) {
+        const userId = boton.dataset.userId;
+        const nombre = boton.dataset.userNombre || '—';
+        abrirModalPassword(userId, nombre);
+    }
+
+    // Confirmación segura para toggle de estado
+    function confirmarToggleUsuario(form) {
+        const nombre = form.dataset.userNombre || 'este usuario';
+        return confirm('¿Cambiar estado de ' + nombre + '?');
+    }
+
+    function cerrarModalPassword() {
+        document.getElementById('modalPassword').style.display = 'none';
+    }
+
+    // Validacion en vivo
+    document.getElementById('formPassword').addEventListener('submit', function (e) {
+        const p1 = document.getElementById('modalPasswordInput').value;
+        const p2 = document.getElementById('modalPasswordConfirmar').value;
+        const err = document.getElementById('modalPasswordError');
+
+        if (p1.length < 6) {
+            e.preventDefault();
+            err.textContent = 'La contraseña debe tener al menos 6 caracteres.';
+            err.style.display = 'block';
+            return;
+        }
+        if (p1 !== p2) {
+            e.preventDefault();
+            err.textContent = 'Las contraseñas no coinciden.';
+            err.style.display = 'block';
+            return;
+        }
+    });
+
+    // Cerrar al hacer click fuera
+    document.getElementById('modalPassword').addEventListener('click', function (e) {
+        if (e.target === this) cerrarModalPassword();
+    });
+</script>
+
+<style>
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-box {
+        background: #fff;
+        border-radius: 12px;
+        max-width: 460px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 24px;
+        border-bottom: 1px solid #e5e9e6;
+    }
+
+    .modal-head h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .btn-close-modal {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        color: #6b7688;
+        cursor: pointer;
+        padding: 4px;
+    }
+
+    .btn-close-modal:hover {
+        color: #16243a;
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+</style>
+{% endblock %}

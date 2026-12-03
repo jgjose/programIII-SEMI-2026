@@ -1,0 +1,239 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Registrar Factura - ARTESANOS CONTROL{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/facturas.css') }}?v=2">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/select-buscable.css') }}?v=1">
+{% endblock %}
+
+{% block body_content %}
+
+<div class="mb-3">
+    <a href="{{ url_for('facturas_ui.list_page') }}" class="link-back">
+        <i class="bi bi-arrow-left"></i> Volver a facturas
+    </a>
+</div>
+
+<h2 class="mb-4"><i class="bi bi-file-earmark-plus"></i> Nueva factura</h2>
+
+{% if current_user.is_empleado() %}
+<div class="alert alert-info d-flex align-items-center mb-3" role="alert">
+    <i class="bi bi-info-circle-fill me-2"></i>
+    <div>
+        <strong>Como empleado, solo puedes registrar facturas cuadradas.</strong>
+        Si el desglose no coincide con el total, corrige los montos antes de guardar.
+        Si necesitas ayuda, contacta a tu supervisor.
+    </div>
+</div>
+{% endif %}
+
+{% if current_user.is_owner() %}
+<div class="alert alert-success d-flex align-items-center mb-3" role="alert">
+    <i class="bi bi-shield-check me-2"></i>
+    <div>
+        <strong>Como administrador, elige la sucursal a la que pertenece la factura.</strong>
+        Si hay descuadre, la factura quedará como "Observada". También puedes crear categorías nuevas desde "Agregar
+        otras categorías".
+    </div>
+</div>
+{% endif %}
+
+{% if current_user.is_supervisor() %}
+<div class="alert alert-success d-flex align-items-center mb-3" role="alert">
+    <i class="bi bi-shield-check me-2"></i>
+    <div>
+        <strong>Como supervisor, puedes registrar facturas cuadradas.</strong>
+        Si hay descuadre, la factura quedará como "Observada" y el owner será notificado.
+    </div>
+</div>
+{% endif %}
+
+<div class="form-factura">
+
+    <div class="form-group">
+        {% if current_user.is_owner() %}
+        <label>Sucursal *</label>
+        <select id="sucursal_id" class="form-control">
+            <option value="">-- Selecciona la sucursal --</option>
+            {% for s in sucursales %}
+            <option value="{{ s.id }}">{{ s.nombre }}</option>
+            {% endfor %}
+        </select>
+        {% else %}
+        <label>Sucursal</label>
+        <input type="text" class="form-control"
+            value="{{ current_user.sucursal.nombre if current_user.sucursal else 'Sin sucursal' }}" readonly>
+        {% endif %}
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Proveedor</label>
+            <div class="proveedor-input-group">
+                <select id="proveedor_id" class="form-control" data-buscable="Buscar proveedor...">
+                    <option value="">-- Selecciona un proveedor --</option>
+                </select>
+                {% if current_user.is_owner() or current_user.is_supervisor() %}
+                <button type="button" class="btn-add-proveedor" id="btn-nuevo-proveedor" onclick="abrirModalProveedor()"
+                    title="Nuevo proveedor">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+                {% endif %}
+            </div>
+            {% if current_user.is_owner() or current_user.is_supervisor() %}
+            <small>Si el proveedor no esta en la lista, agregalo con el boton +</small>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label>Numero de factura *</label>
+            <input type="text" id="numero_factura" class="form-control" placeholder="Ej: FAC-000123" required>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="fecha" class="form-control">
+        </div>
+        <div class="form-group">
+            <label>Tipo de documento</label>
+            <select id="tipo_documento" class="form-control">
+                <option value="">-- Selecciona --</option>
+                {% for t in tipos_documento %}
+                <option value="{{ t.codigo }}">{{ t.etiqueta }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Detalle / Concepto</label>
+        <input type="text" id="detalle" class="form-control" placeholder="Ej: Compra de insumos...">
+    </div>
+
+    <div class="form-group">
+        <label>Total de la factura (USD) *</label>
+        <input type="number" id="total_factura" class="form-control" step="0.01" min="0" placeholder="0.00" required>
+    </div>
+
+    <h5 class="mt-4 mb-3">Desglose por categoria</h5>
+
+    <div class="categorias-principales" id="categorias-principales">
+        <p class="text-muted">Cargando categorias...</p>
+    </div>
+
+    <div class="otras-categorias-wrapper">
+        <button type="button" class="btn-otras" id="btn-otras">
+            <i class="bi bi-plus-circle"></i> Agregar otras categorias
+            <span class="badge-count" id="badge-otras" style="display:none;">0</span>
+        </button>
+    </div>
+
+    <div class="modal-overlay" id="modal-otras" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Otras categorias</h3>
+                <button type="button" class="btn-close-modal" id="btn-close-modal">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% if current_user.is_owner() %}
+                <div class="nueva-categoria-box">
+                    <h5><i class="bi bi-plus-circle"></i> Crear nueva categoría</h5>
+                    <div class="nueva-categoria-row">
+                        <input type="text" id="nueva-cat-nombre" class="form-control" maxlength="80"
+                            placeholder="Nombre de la categoría">
+                        <input type="text" id="nueva-cat-grupo" class="form-control" maxlength="50" list="lista-grupos"
+                            placeholder="Grupo (opcional)">
+                        <datalist id="lista-grupos"></datalist>
+                        <button type="button" class="btn-artesanos" id="btn-crear-categoria">
+                            <i class="bi bi-plus-lg"></i> Crear
+                        </button>
+                    </div>
+                    <div id="error-nueva-categoria" class="error-nueva-categoria" style="display:none;"></div>
+                </div>
+                {% endif %}
+                <div class="categorias-grid" id="categorias-grid">
+                    <p class="text-muted">Cargando categorias...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-artesanos" id="btn-cerrar-modal">
+                    <i class="bi bi-check-lg"></i> Listo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-proveedor" style="display:none;">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Nuevo proveedor</h3>
+                <button type="button" class="btn-close-modal" id="btn-close-modal-proveedor"
+                    onclick="cerrarModalProveedor()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nombre / Razon social *</label>
+                    <input type="text" id="nuevo-prov-nombre" class="form-control" placeholder="Ej: Distribuidora XYZ"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label>Telefono</label>
+                    <input type="text" id="nuevo-prov-telefono" class="form-control" placeholder="Ej: +503 2222 1111">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="nuevo-prov-email" class="form-control" placeholder="Ej: contacto@xyz.com">
+                </div>
+                <div id="error-nuevo-proveedor"
+                    style="display:none; color:#d42f2f; padding:10px; background:#f8d7da; border-radius:8px; font-size:0.9rem; margin-top:10px;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" id="btn-cancelar-proveedor"
+                    onclick="cerrarModalProveedor()">Cancelar</button>
+                <button type="button" class="btn-artesanos" id="btn-guardar-proveedor">
+                    <i class="bi bi-check-lg"></i> Crear proveedor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="resumen-validacion" id="resumen-validacion">
+        <div class="resumen-row">
+            <span>Total ingresado:</span>
+            <strong id="total-ingresado">$0.00</strong>
+        </div>
+        <div class="resumen-row">
+            <span>Total factura:</span>
+            <strong id="total-declarado">$0.00</strong>
+        </div>
+        <div class="resumen-row">
+            <span>Diferencia:</span>
+            <strong id="diferencia">$0.00</strong>
+        </div>
+        <div class="estado-validacion" id="estado-validacion">
+            <i class="bi bi-hourglass-split"></i> Ingresa los montos
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ url_for('facturas_ui.list_page') }}" class="btn-cancelar">Cancelar</a>
+        <button type="button" class="btn-artesanos" id="btn-guardar">
+            <i class="bi bi-check-lg"></i> Guardar factura
+        </button>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/select-buscable.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/facturas.js') }}?v=5"></script>
+{% endblock %}

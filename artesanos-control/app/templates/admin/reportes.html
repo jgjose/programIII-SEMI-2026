@@ -1,0 +1,172 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Reportes{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block body_content %}
+<div class="container-fluid py-4">
+
+    <div class="dash-head">
+        <div>
+            <h1><i class="bi bi-bar-chart me-2"></i>Reportes</h1>
+            <p>Genera y descarga reportes del negocio en Excel o CSV</p>
+        </div>
+        <a href="{{ url_for('admin.importar_excel') }}" class="btn btn-success">
+            <i class="bi bi-upload me-1"></i>Importar facturas
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        {# ===== Reporte de facturas ===== #}
+        <div class="col-lg-6">
+            <section class="dash-panel h-100">
+                <div class="dash-panel-head">
+                    <h2><i class="bi bi-file-earmark-text me-2"></i>Reporte de facturas</h2>
+                </div>
+                <form class="p-4">
+                    <p class="text-muted small mb-3">
+                        Resumen de facturas por rango de fechas, sucursal y estado.
+                    </p>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small">Desde</label>
+                            <input type="date" name="desde" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Hasta</label>
+                            <input type="date" name="hasta" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Sucursal</label>
+                            <select name="sucursal" class="form-select form-select-sm">
+                                <option value="">Todas</option>
+                                {% for s in sucursales %}
+                                <option value="{{ s.id }}">{{ s.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Estado</label>
+                            <select name="estado" class="form-select form-select-sm">
+                                <option value="">Todos</option>
+                                <option value="Validada">Validada</option>
+                                <option value="Observada">Observada</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" formaction="{{ url_for('admin.reporte_facturas_excel') }}"
+                                class="btn btn-success btn-sm">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Excel (.xlsx)
+                        </button>
+                        <button type="submit" formaction="{{ url_for('admin.reporte_facturas_csv') }}"
+                                class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-filetype-csv me-1"></i>CSV
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        {# ===== Reporte de usuarios ===== #}
+        <div class="col-lg-6">
+            <section class="dash-panel h-100">
+                <div class="dash-panel-head">
+                    <h2><i class="bi bi-people me-2"></i>Reporte de usuarios</h2>
+                </div>
+                <form class="p-4">
+                    <p class="text-muted small mb-3">
+                        Listado de usuarios con rol, sucursal y estado.
+                    </p>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small">Rol</label>
+                            <select name="rol" class="form-select form-select-sm">
+                                <option value="">Todos</option>
+                                <option value="owner">Administrador</option>
+                                <option value="empleado">Empleado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Sucursal</label>
+                            <select name="sucursal" class="form-select form-select-sm">
+                                <option value="">Todas</option>
+                                {% for s in sucursales %}
+                                <option value="{{ s.id }}">{{ s.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Estado</label>
+                            <select name="estado" class="form-select form-select-sm">
+                                <option value="">Todos</option>
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" formaction="{{ url_for('admin.reporte_usuarios_excel') }}"
+                                class="btn btn-success btn-sm">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Excel (.xlsx)
+                        </button>
+                        <button type="submit" formaction="{{ url_for('admin.reporte_usuarios_csv') }}"
+                                class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-filetype-csv me-1"></i>CSV
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        {# ===== Reporte de sucursales ===== #}
+        <div class="col-lg-6">
+            <section class="dash-panel">
+                <div class="dash-panel-head">
+                    <h2><i class="bi bi-shop me-2"></i>Reporte de sucursales</h2>
+                </div>
+                <div class="p-4">
+                    <p class="text-muted small mb-3">
+                        Listado de sucursales con usuarios y facturas del mes actual.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('admin.reporte_sucursales_excel') }}" class="btn btn-success btn-sm">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Excel (.xlsx)
+                        </a>
+                        <a href="{{ url_for('admin.reporte_sucursales_csv') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-filetype-csv me-1"></i>CSV
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        {# ===== Info ===== #}
+        <div class="col-lg-6">
+            <section class="dash-panel">
+                <div class="dash-panel-head">
+                    <h2><i class="bi bi-info-circle me-2"></i>Información</h2>
+                </div>
+                <div class="p-4">
+                    <ul class="small mb-0">
+                        <li><strong>Excel (.xlsx):</strong> formato completo con encabezados y estilos</li>
+                        <li><strong>CSV:</strong> texto plano delimitado por punto y coma (;)</li>
+                        <li>Los filtros se aplican al archivo descargado</li>
+                        <li>El Excel mantiene el formato de Artesanos Pizzería</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

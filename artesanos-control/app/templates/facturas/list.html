@@ -1,0 +1,207 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Facturas{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/facturas.css') }}">
+{% endblock %}
+
+{% block body_content %}
+<div class="container-fluid py-4">
+
+    {# ---------- Header ---------- #}
+    <div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-3">
+        <div>
+            <h2 class="mb-0 fw-bold">
+                <i class="bi bi-file-earmark-text me-2"></i>Facturas
+            </h2>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <form method="GET" action="{{ url_for('facturas_ui.list_page') }}" class="d-flex" role="search">
+                {% if sucursal_id %}<input type="hidden" name="sucursal" value="{{ sucursal_id }}">{% endif %}
+                {% if desde %}<input type="hidden" name="desde" value="{{ desde }}">{% endif %}
+                {% if hasta %}<input type="hidden" name="hasta" value="{{ hasta }}">{% endif %}
+                <input type="search" name="q" value="{{ q }}" class="form-control me-2"
+                    placeholder="Buscar por #factura o proveedor…" aria-label="Buscar">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+                {% if q %}
+                <a href="{{ url_for('facturas_ui.list_page', sucursal=sucursal_id, desde=desde, hasta=hasta) }}"
+                    class="btn btn-outline-secondary ms-2" title="Limpiar búsqueda">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </form>
+
+            <a href="{{ url_for('facturas_ui.create_page') }}" class="btn btn-success text-nowrap">
+                <i class="bi bi-plus-lg me-1"></i>Nueva Factura
+            </a>
+        </div>
+    </div>
+
+    {# ---------- Barra de filtros ---------- #}
+    <form method="GET" action="{{ url_for('facturas_ui.list_page') }}" id="filtrosForm" class="mb-4">
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+
+        <div class="filtros-bar">
+            {# Filtro de sucursal (solo owner) #}
+            {% if current_user.is_owner() %}
+            <div class="filtro-grupo">
+                <label class="filtro-label"><i class="bi bi-shop me-1"></i>Sucursal</label>
+                <select name="sucursal" class="form-select form-select-sm">
+                    <option value="">Todas las sucursales</option>
+                    {% for s in sucursales %}
+                    <option value="{{ s.id }}" {% if sucursal_id==s.id %}selected{% endif %}>{{ s.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            {# Rango de fechas #}
+            <div class="filtro-grupo">
+                <label class="filtro-label"><i class="bi bi-calendar-event me-1"></i>Desde</label>
+                <input type="date" name="desde" id="filtro-desde" value="{{ desde }}"
+                    class="form-control form-control-sm">
+            </div>
+
+            <div class="filtro-grupo">
+                <label class="filtro-label"><i class="bi bi-calendar-event me-1"></i>Hasta</label>
+                <input type="date" name="hasta" id="filtro-hasta" value="{{ hasta }}"
+                    class="form-control form-control-sm">
+            </div>
+
+            <div class="filtro-grupo filtro-acciones">
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="bi bi-funnel me-1"></i>Aplicar
+                </button>
+                <a href="{{ url_for('facturas_ui.list_page') }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i>Limpiar
+                </a>
+            </div>
+        </div>
+
+        {# Presets rapidos #}
+        <div class="presets-bar mt-2">
+            <span class="text-muted small me-2">Rápido:</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="presetHoy()">Hoy</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="presetEstaSemana()">Esta
+                semana</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="presetEsteMes()">Este mes</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="presetMesAnterior()">Mes
+                anterior</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="presetUltimos30()">Últimos 30
+                días</button>
+        </div>
+    </form>
+
+    {# ---------- Tabla ---------- #}
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#Factura</th>
+                        <th>Proveedor</th>
+                        <th>Sucursal</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-center">Estado</th>
+                        <th>Fecha</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in facturas.items %}
+                    <tr>
+                        <td class="fw-semibold">{{ f.numero_factura }}</td>
+                        <td>{{ f.proveedor.nombre if f.proveedor else '—' }}</td>
+                        <td><small class="text-muted">{{ f.sucursal.nombre if f.sucursal else '—' }}</small></td>
+                        <td class="text-end">${{ '%.2f'|format(f.total_factura or 0) }}</td>
+                        <td class="text-center">
+                            {% if f.estado == 'Validada' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                <i class="bi bi-check-circle me-1"></i>Validada
+                            </span>
+                            {% elif f.estado == 'Observada' %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                <i class="bi bi-exclamation-triangle me-1"></i>Observada
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">{{ f.estado }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ f.fecha.strftime('%d/%m/%Y') if f.fecha else '—' }}</td>
+                        <td class="text-center">
+                            <div class="d-flex gap-1 justify-content-center">
+                                <a href="{{ url_for('facturas_ui.detail_page', factura_id=f.id) }}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye me-1"></i>Ver detalle
+                                </a>
+                                {% if current_user.is_owner() or current_user.is_supervisor() %}
+                                <a href="{{ url_for('editar_factura.pantalla_editar', factura_id=f.id) }}"
+                                    class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil me-1"></i>Editar
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            {% if q or desde or hasta or sucursal_id %}
+                            No se encontraron facturas con esos filtros.
+                            {% else %}
+                            No hay facturas registradas.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# ---------- Paginacion ---------- #}
+    {% if facturas.pages > 1 %}
+    <nav class="mt-4" aria-label="Paginacion de facturas">
+        <ul class="pagination justify-content-center">
+            <li class="page-item {% if not facturas.has_prev %}disabled{% endif %}">
+                <a class="page-link"
+                    href="{{ url_for('facturas_ui.list_page', page=facturas.prev_num, q=q, sucursal=sucursal_id, desde=desde, hasta=hasta) if facturas.has_prev else '#' }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% for num in facturas.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+            {% if num %}
+            <li class="page-item {% if num == facturas.page %}active{% endif %}">
+                <a class="page-link"
+                    href="{{ url_for('facturas_ui.list_page', page=num, q=q, sucursal=sucursal_id, desde=desde, hasta=hasta) }}">{{
+                    num }}</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+            {% endfor %}
+            <li class="page-item {% if not facturas.has_next %}disabled{% endif %}">
+                <a class="page-link"
+                    href="{{ url_for('facturas_ui.list_page', page=facturas.next_num, q=q, sucursal=sucursal_id, desde=desde, hasta=hasta) if facturas.has_next else '#' }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+        <p class="text-center text-muted small mb-0">
+            Mostrando {{ facturas.items|length }} de {{ facturas.total }} facturas
+            (página {{ facturas.page }} de {{ facturas.pages }})
+        </p>
+    </nav>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/listado_facturas.js') }}"></script>
+{% endblock %}

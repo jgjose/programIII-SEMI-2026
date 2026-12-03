@@ -1,0 +1,481 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Configuracion{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<style>
+    /* ===== CONFIGURACION ===== */
+    .conf-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .conf-card {
+        background: #fff;
+        border: 1px solid #e5e9e6;
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .conf-card-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #16243a;
+        margin: 0 0 4px 0;
+    }
+
+    .conf-card-title i {
+        color: #1f6b45;
+        font-size: 18px;
+    }
+
+    .conf-card-sub {
+        color: #6b7688;
+        font-size: 13px;
+        margin: 0 0 8px 0;
+    }
+
+    .conf-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f3f1;
+        font-size: 14px;
+    }
+
+    .conf-item:last-child {
+        border-bottom: none;
+    }
+
+    .conf-item-label {
+        color: #6b7688;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .conf-item-value {
+        color: #16243a;
+        font-weight: 600;
+        font-family: 'Courier New', monospace;
+        font-size: 13px;
+    }
+
+    .conf-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .conf-badge.ok {
+        background: #e7f3ec;
+        color: #1f6b45;
+    }
+
+    .conf-badge.warn {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .conf-badge.err {
+        background: #fbeae8;
+        color: #c94a3c;
+    }
+
+    .conf-bar {
+        height: 8px;
+        background: #f0f3f1;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 6px;
+    }
+
+    .conf-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #1f6b45 0%, #2f8f5c 100%);
+        border-radius: 4px;
+        transition: width 0.3s;
+    }
+
+    .conf-bar-fill.warn {
+        background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%);
+    }
+
+    .conf-bar-fill.err {
+        background: linear-gradient(90deg, #c94a3c 0%, #e57368 100%);
+    }
+
+    .conf-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 20px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.15s;
+        font-family: inherit;
+        text-decoration: none;
+    }
+
+    .conf-btn-primary {
+        background: #1f6b45;
+        color: #fff;
+    }
+
+    .conf-btn-primary:hover {
+        background: #0f4630;
+        color: #fff;
+    }
+
+    .conf-btn-secondary {
+        background: #fff;
+        color: #16243a;
+        border: 1px solid #e5e9e6;
+    }
+
+    .conf-btn-secondary:hover {
+        border-color: #1f6b45;
+        color: #1f6b45;
+    }
+
+    .conf-btn-danger {
+        background: #fff;
+        color: #c94a3c;
+        border: 1px solid #f3cfc9;
+    }
+
+    .conf-btn-danger:hover {
+        background: #c94a3c;
+        color: #fff;
+    }
+
+    .conf-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .conf-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: auto;
+    }
+
+    /* Logs */
+    .conf-logs {
+        background: #0f1c14;
+        color: #a8d5bd;
+        border-radius: 10px;
+        padding: 16px;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        max-height: 320px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+    }
+
+    .conf-logs-line {
+        display: block;
+    }
+
+    /* Toasts */
+    .conf-toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 14px 20px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 9999;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        display: none;
+        align-items: center;
+        gap: 10px;
+        max-width: 400px;
+    }
+
+    .conf-toast.show {
+        display: flex;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    .conf-toast.ok {
+        background: #1f6b45;
+        color: #fff;
+    }
+
+    .conf-toast.err {
+        background: #c94a3c;
+        color: #fff;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body_content %}
+<div class="container-fluid py-4">
+
+    {# ===== HEADER ===== #}
+    <div class="dash-head">
+        <div>
+            <h1><i class="bi bi-gear me-2"></i>Configuracion del sistema</h1>
+            <p>Monitoreo, backup y mantenimiento de Artesanos Control</p>
+        </div>
+    </div>
+
+    {# ===== GRID DE CARDS ===== #}
+    <div class="conf-grid">
+
+        {# ===== 1. INFO DEL SISTEMA ===== #}
+        <div class="conf-card">
+            <h3 class="conf-card-title">
+                <i class="bi bi-info-circle"></i> Informacion del sistema
+            </h3>
+            <p class="conf-card-sub">Versiones y datos del entorno</p>
+
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-filetype-py"></i> Python</span>
+                <span class="conf-item-value">{{ system_info.python_version }}</span>
+            </div>
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-droplet"></i> Flask</span>
+                <span class="conf-item-value">{{ system_info.flask_version }}</span>
+            </div>
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-database"></i> MySQL</span>
+                <span class="conf-item-value">{{ system_info.mysql_version }}</span>
+            </div>
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-pc-display"></i> SO</span>
+                <span class="conf-item-value">{{ system_info.os }}</span>
+            </div>
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-clock-history"></i> Uptime</span>
+                <span class="conf-item-value">{{ system_info.uptime }}</span>
+            </div>
+        </div>
+
+        {# ===== 2. ESTADO DEL SERVIDOR ===== #}
+        <div class="conf-card">
+            <h3 class="conf-card-title">
+                <i class="bi bi-speedometer2"></i> Estado del servidor
+            </h3>
+            <p class="conf-card-sub">Uso de recursos en tiempo real</p>
+
+            <div>
+                <div class="conf-item" style="border:none; padding-bottom: 4px;">
+                    <span class="conf-item-label"><i class="bi bi-memory"></i> RAM</span>
+                    <span class="conf-item-value">{{ server_status.ram_used }} / {{ server_status.ram_total }} ({{
+                        server_status.ram_percent }}%)</span>
+                </div>
+                <div class="conf-bar">
+                    <div class="conf-bar-fill {% if server_status.ram_percent > 80 %}err{% elif server_status.ram_percent > 60 %}warn{% endif %}"
+                        style="width: {{ server_status.ram_percent }}%;"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="conf-item" style="border:none; padding-bottom: 4px;">
+                    <span class="conf-item-label"><i class="bi bi-device-hdd"></i> Disco</span>
+                    <span class="conf-item-value">{{ server_status.disk_used }} / {{ server_status.disk_total }} ({{
+                        server_status.disk_percent }}%)</span>
+                </div>
+                <div class="conf-bar">
+                    <div class="conf-bar-fill {% if server_status.disk_percent > 80 %}err{% elif server_status.disk_percent > 60 %}warn{% endif %}"
+                        style="width: {{ server_status.disk_percent }}%;"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="conf-item" style="border:none; padding-bottom: 4px;">
+                    <span class="conf-item-label"><i class="bi bi-arrow-left-right"></i> SWAP</span>
+                    <span class="conf-item-value">{{ server_status.swap_used }} / {{ server_status.swap_total }} ({{
+                        server_status.swap_percent }}%)</span>
+                </div>
+                <div class="conf-bar">
+                    <div class="conf-bar-fill" style="width: {{ server_status.swap_percent }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        {# ===== 3. BACKUP ===== #}
+        <div class="conf-card">
+            <h3 class="conf-card-title">
+                <i class="bi bi-download"></i> Backup de la base de datos
+            </h3>
+            <p class="conf-card-sub">Genera un respaldo completo con mysqldump</p>
+
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-info-circle"></i> Formato</span>
+                <span class="conf-item-value">.sql (MySQL dump)</span>
+            </div>
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-archive"></i> Rotacion</span>
+                <span class="conf-item-value">Ultimos 7 backups</span>
+            </div>
+
+            <div class="conf-actions">
+                <form method="POST" action="{{ url_for('admin.configuracion_backup') }}" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="conf-btn conf-btn-primary">
+                        <i class="bi bi-plus-circle"></i> Crear backup ahora
+                    </button>
+                </form>
+                <a href="{{ url_for('admin.configuracion_backup_descargar') }}" class="conf-btn conf-btn-secondary">
+                    <i class="bi bi-download"></i> Descargar ultimo
+                </a>
+            </div>
+        </div>
+
+        {# ===== 4. SMTP ===== #}
+        <div class="conf-card">
+            <h3 class="conf-card-title">
+                <i class="bi bi-envelope"></i> SMTP (envio de correos)
+            </h3>
+            <p class="conf-card-sub">Configuracion del servidor de email</p>
+
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-toggle-on"></i> Estado</span>
+                <span class="conf-badge {% if smtp_status.configurado %}ok{% else %}err{% endif %}">
+                    {% if smtp_status.configurado %}
+                    <i class="bi bi-check-circle-fill"></i> Configurado
+                    {% else %}
+                    <i class="bi bi-x-circle-fill"></i> No configurado
+                    {% endif %}
+                </span>
+            </div>
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-hdd-network"></i> Host</span>
+                <span class="conf-item-value">{{ smtp_status.host }}</span>
+            </div>
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-person"></i> Usuario</span>
+                <span class="conf-item-value">{{ smtp_status.user }}</span>
+            </div>
+
+            <div class="conf-actions">
+                <button type="button" class="conf-btn conf-btn-secondary" onclick="testEmail()" {% if not
+                    smtp_status.configurado %}disabled{% endif %}>
+                    <i class="bi bi-send"></i> Enviar email de prueba
+                </button>
+            </div>
+        </div>
+
+        {# ===== 5. DANGER ZONE ===== #}
+        <div class="conf-card">
+            <h3 class="conf-card-title" style="color:#c94a3c;">
+                <i class="bi bi-exclamation-triangle" style="color:#c94a3c;"></i> Mantenimiento
+            </h3>
+            <p class="conf-card-sub">Acciones de limpieza y optimizacion</p>
+
+            <div class="conf-item">
+                <span class="conf-item-label"><i class="bi bi-key"></i> Tokens de recuperacion</span>
+                <span class="conf-item-value">Se limpian los expirados y usados</span>
+            </div>
+
+            <div class="conf-actions">
+                <form method="POST" action="{{ url_for('admin.configuracion_limpiar_tokens') }}" style="display:inline;"
+                    onsubmit="return confirm('¿Limpiar tokens expirados?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="conf-btn conf-btn-danger">
+                        <i class="bi bi-trash"></i> Limpiar tokens expirados
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    {# ===== 6. LOGS ===== #}
+    <div class="conf-card" style="margin-top: 20px;">
+        <h3 class="conf-card-title">
+            <i class="bi bi-terminal"></i> Logs del sistema
+        </h3>
+        <p class="conf-card-sub">Ultimas 50 lineas del log</p>
+
+        <div class="conf-logs">{% for line in logs %}<span class="conf-logs-line">{{ line }}</span>{% endfor %}</div>
+
+        <div class="conf-actions">
+            <a href="{{ url_for('admin.configuracion_logs_descargar') }}" class="conf-btn conf-btn-secondary">
+                <i class="bi bi-download"></i> Descargar logs completos
+            </a>
+        </div>
+    </div>
+
+</div>
+
+{# ===== TOASTS ===== #}
+<div id="confToast" class="conf-toast">
+    <i class="bi bi-check-circle-fill"></i>
+    <span id="confToastMsg">Mensaje</span>
+</div>
+
+<script>
+    async function testEmail() {
+        const toast = document.getElementById('confToast');
+        const msg = document.getElementById('confToastMsg');
+
+        toast.className = 'conf-toast';
+        toast.style.display = 'none';
+
+        try {
+            const resp = await fetch('{{ url_for("admin.configuracion_test_email") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin'
+            });
+            const data = await resp.json();
+
+            if (data.ok) {
+                toast.className = 'conf-toast ok show';
+                toast.querySelector('i').className = 'bi bi-check-circle-fill';
+                msg.textContent = data.mensaje;
+            } else {
+                toast.className = 'conf-toast err show';
+                toast.querySelector('i').className = 'bi bi-x-circle-fill';
+                msg.textContent = data.error || 'Error al enviar';
+            }
+        } catch (err) {
+            toast.className = 'conf-toast err show';
+            toast.querySelector('i').className = 'bi bi-x-circle-fill';
+            msg.textContent = 'Error de conexion';
+        }
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 5000);
+    }
+</script>
+{% endblock %}

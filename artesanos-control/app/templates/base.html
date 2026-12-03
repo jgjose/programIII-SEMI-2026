@@ -1,0 +1,166 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}ARTESANOS CONTROL{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}"
+    data-user-role="{{ current_user.rol if current_user.is_authenticated else 'anonimo' }}"
+    data-user-id="{{ current_user.id if current_user.is_authenticated else 0 }}">
+    <!-- Banner de conexion -->
+    <div id="banner-conexion" class="banner-conexion" style="display: none;">
+        <i class="bi bi-wifi-off"></i>
+        <span id="banner-texto">Sin conexion</span>
+        <span id="banner-contador" class="banner-badge" style="display: none;">0</span>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <div class="app-layout">
+        <aside class="artesanos-sidebar">
+            <div class="sidebar-brand">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Artesanos" height="50">
+            </div>
+            <nav class="sidebar-nav">
+                {# ---- Comunes para todos ---- #}
+                <a href="{{ url_for('dashboard.index') }}"
+                    class="sidebar-item {% if 'dashboard' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a href="{{ url_for('facturas_ui.list_page') }}"
+                    class="sidebar-item {% if request.endpoint == 'facturas_ui.list_page' %}active{% endif %}">
+                    <i class="bi bi-file-earmark-text"></i> Facturas
+                </a>
+
+                {# ---- Owner (siempre) + empleados/supervisores con sucursal activa: registrar factura ---- #}
+                {% if current_user.is_owner() or ((current_user.is_empleado() or current_user.is_supervisor()) and
+                current_user.sucursal and current_user.sucursal.estado == 'Activa') %}
+                <a href="{{ url_for('facturas_ui.create_page') }}"
+                    class="sidebar-item {% if request.endpoint == 'facturas_ui.create_page' %}active{% endif %}">
+                    <i class="bi bi-plus-circle"></i> Registrar factura
+                </a>
+                {% endif %}
+
+                {# ---- Owner: sucursales + administracion + reportes ---- #}
+                {% if current_user.is_owner() %}
+                <a href="{{ url_for('admin.sucursales') }}"
+                    class="sidebar-item {% if 'sucursales' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-shop"></i> Sucursales
+                </a>
+                <a href="{{ url_for('admin.reportes') }}"
+                    class="sidebar-item {% if 'reportes' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-bar-chart"></i> Reportes
+                </a>
+                <a href="{{ url_for('admin.index') }}"
+                    class="sidebar-item {% if request.endpoint == 'admin.index' %}active{% endif %}">
+                    <i class="bi bi-gear"></i> Administracion
+                </a>
+                {% endif %}
+
+                {# ---- Supervisor: usuarios + reportes (solo su sucursal) ---- #}
+                {% if current_user.is_supervisor() %}
+                <a href="{{ url_for('admin.usuarios') }}"
+                    class="sidebar-item {% if 'usuarios' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-people"></i> Usuarios
+                </a>
+                <a href="{{ url_for('admin.reportes') }}"
+                    class="sidebar-item {% if 'reportes' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-bar-chart"></i> Reportes
+                </a>
+                {% endif %}
+
+                {# ---- Owner y supervisor: Mi perfil ---- #}
+                {% if current_user.is_owner() or current_user.is_supervisor() %}
+                <a href="{{ url_for('perfil.index') }}"
+                    class="sidebar-item {% if 'perfil' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-person-circle"></i> Mi perfil
+                </a>
+                {% endif %}
+
+                {# ---- Owner y supervisor: Artesanos AI ---- #}
+                {% if current_user.is_owner() or current_user.is_supervisor() %}
+                <a href="{{ url_for('artesanos_ai.index') }}"
+                    class="sidebar-item {% if 'artesanos_ai' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-robot"></i> Artesanos AI
+                </a>
+                {% endif %}
+
+                {# ---- Owner y supervisor: Chat entre sucursales ---- #}
+                {% if current_user.is_owner() or current_user.is_supervisor() %}
+                <a href="{{ url_for('chat_ui.index') }}"
+                    class="sidebar-item {% if 'chat_ui' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-chat-dots"></i> Chat
+                </a>
+                {% endif %}
+            </nav>
+            <div class="sidebar-user">
+                {% if current_user.is_owner() %}
+                <a href="{{ url_for('perfil.index') }}" class="sidebar-user-link" title="Mi perfil">
+                    {% else %}
+                    <div class="sidebar-user-link" style="cursor:default;">
+                        {% endif %}
+                        <i class="bi bi-person-circle"></i>
+                        <div>
+                            <strong>{{ current_user.nombre }}</strong>
+                            <small>{{ current_user.rol|capitalize }}{% if current_user.sucursal %} · {{
+                                current_user.sucursal.nombre }}{% endif %}</small>
+                        </div>
+                        {% if current_user.is_owner() %}
+                </a>
+                {% else %}
+            </div>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" title="Cerrar sesion"><i class="bi bi-box-arrow-right"></i></a>
+    </div>
+    </aside>
+
+    <main class="artesanos-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        {% block body_content %}{% endblock %}
+
+        <footer class="app-footer">
+            <div class="app-footer-marca">
+                <span class="app-footer-ico"><i class="bi bi-shield-check"></i></span>
+                <div>
+                    <strong>ARTESANOS CONTROL</strong>
+                    <small>Control y validación de facturas</small>
+                </div>
+            </div>
+            <div class="app-footer-centro">
+                Artesanos Pizzería <span class="sep">·</span> Universidad Gerardo Barrios
+            </div>
+            <div class="app-footer-der">
+                <span class="app-footer-ver">v1.3.0</span>
+                <span>&copy; 2026 Artesanos Control. Todos los derechos reservados.</span>
+            </div>
+        </footer>
+    </main>
+    </div>
+    {% else %}
+    {% block content %}{% endblock %}
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/offline.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

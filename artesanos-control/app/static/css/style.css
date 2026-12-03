@@ -1,0 +1,615 @@
+﻿/* ============================================
+   ARTESANOS CONTROL - Estilos
+   Paleta: Verde oscuro + Rojo + Blanco
+   ============================================ */
+
+:root {
+    --artesanos-green: #1a4d3a;
+    --artesanos-red: #d42f2f;
+    --artesanos-white: #ffffff;
+    --artesanos-light: #f5f5f5;
+    --artesanos-gray: #888888;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+body.bg-artesanos {
+    background: #f8f8f8;
+    min-height: 100vh;
+}
+
+/* ============================================
+   LOGIN
+   ============================================ */
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #f8f8f8;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 480px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 50px 40px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.login-logo {
+    max-width: 220px;
+    height: auto;
+}
+
+.login-title {
+    color: var(--artesanos-green);
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    margin-bottom: 40px;
+    margin-top: 10px;
+}
+
+/* ============================================
+   INPUTS
+   ============================================ */
+
+.input-group-custom {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.input-group-custom input {
+    width: 100%;
+    padding: 16px 50px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 1rem;
+    color: #333;
+    background: #ffffff;
+    transition: all 0.15s ease;
+}
+
+.input-group-custom input:focus {
+    outline: none;
+    border-color: var(--artesanos-green);
+    box-shadow: 0 0 0 3px rgba(26, 77, 58, 0.1);
+}
+
+.input-group-custom input::placeholder {
+    color: #999;
+}
+
+.input-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    color: #888;
+    pointer-events: none;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    color: #888;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.toggle-password:hover {
+    color: var(--artesanos-green);
+}
+
+/* ============================================
+   BOTON
+   ============================================ */
+
+.btn-login {
+    width: 100%;
+    padding: 16px;
+    margin-top: 12px;
+    background: var(--artesanos-green);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-login:hover {
+    background: #143d2e;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(26, 77, 58, 0.3);
+}
+
+/* ============================================
+   FORGOT PASSWORD
+   ============================================ */
+
+.forgot-password {
+    margin-top: 24px;
+    margin-bottom: 0;
+}
+
+.forgot-password a {
+    color: var(--artesanos-green);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.forgot-password a:hover {
+    text-decoration: underline;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 576px) {
+    .login-container {
+        padding: 40px 24px;
+    }
+
+    .login-title {
+        font-size: 1.8rem;
+    }
+
+    .login-logo {
+        max-width: 180px;
+    }
+}
+
+/* ============================================
+   BANNER DE CONEXION (OFFLINE)
+   ============================================ */
+
+.banner-conexion {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99998;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #fff;
+    background: #d42f2f;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    animation: slideDown 0.3s ease;
+}
+
+.banner-conexion.online {
+    background: #2ecc71;
+}
+
+.banner-conexion.sincronizando {
+    background: #f39c12;
+}
+
+.banner-conexion i {
+    font-size: 1.2rem;
+}
+
+.banner-badge {
+    background: rgba(255, 255, 255, 0.25);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+/* Cuando hay banner, empujar contenido */
+body.tiene-banner {
+    padding-top: 48px;
+}
+
+/* ============================================
+   INPUTS NUMERICOS - Ocultar spinners
+   ============================================ */
+
+/* Chrome, Safari, Edge, Opera */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Los montos ahora se ven limpios */
+.monto-input,
+.form-factura input[type="number"] {
+    font-family: inherit;
+}
+
+/* ===== Dropdown de sucursal en el listado ===== */
+.sucursal-dropdown .btn {
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 8px 16px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 280px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.sucursal-dropdown .btn:hover,
+.sucursal-dropdown .btn:focus {
+    border-color: #0b5d3b;
+    box-shadow: 0 0 0 3px rgba(11, 93, 59, 0.1);
+}
+
+.sucursal-dropdown .btn .icono {
+    color: #0b5d3b;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.sucursal-dropdown .btn .texto {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    flex-grow: 1;
+}
+
+.sucursal-dropdown .btn .texto .label {
+    font-size: 0.75rem;
+    color: #6c757d;
+}
+
+.sucursal-dropdown .btn .texto .valor {
+    font-size: 1rem;
+    color: #212529;
+    font-weight: 500;
+}
+
+.sucursal-dropdown .btn::after {
+    display: none;
+    /* quitamos la flechita default de Bootstrap */
+}
+
+.sucursal-dropdown .btn .chevron {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.sucursal-dropdown .dropdown-menu {
+    min-width: 280px;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.sucursal-dropdown .dropdown-item.active {
+    background-color: #0b5d3b;
+    color: #fff;
+}
+
+/* ============================================================
+   PAGINAS DE AUTENTICACION (login, recuperar, cambiar)
+   ============================================================ */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f4630 0%, #1a6b48 100%);
+    padding: 40px 20px;
+}
+
+.auth-card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    padding: 48px 40px;
+    max-width: 480px;
+    width: 100%;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.auth-logo {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0f4630 0%, #1a6b48 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 32px;
+    box-shadow: 0 8px 20px rgba(15, 70, 48, 0.3);
+}
+
+.auth-header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1d2a24;
+    margin: 0 0 8px 0;
+}
+
+.auth-header p {
+    color: #6c7b83;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.auth-form {
+    margin-top: 24px;
+}
+
+.auth-form .form-group {
+    margin-bottom: 20px;
+}
+
+.auth-form .form-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d2a24;
+    margin-bottom: 8px;
+}
+
+.auth-form .form-group label i {
+    color: #1a6b48;
+    font-size: 14px;
+}
+
+.auth-form .form-control {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px solid #e3e8e5;
+    border-radius: 12px;
+    font-size: 15px;
+    color: #1d2a24;
+    background: #fafbfa;
+    transition: all 0.15s;
+    font-family: inherit;
+}
+
+.auth-form .form-control:focus {
+    outline: none;
+    border-color: #1a6b48;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(26, 107, 72, 0.1);
+}
+
+.auth-form .form-control::placeholder {
+    color: #9ca3af;
+}
+
+.btn-primary,
+.btn-full {
+    width: 100%;
+    padding: 14px 24px;
+    background: #1a6b48;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    margin-top: 8px;
+}
+
+.btn-primary:hover,
+.btn-full:hover {
+    background: #0f4630;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(15, 70, 48, 0.25);
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e3e8e5;
+}
+
+.auth-footer a {
+    color: #1a6b48;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s;
+}
+
+.auth-footer a:hover {
+    color: #0f4630;
+    text-decoration: underline;
+}
+
+/* Alertas dentro de auth */
+.auth-card .alert {
+    border-radius: 12px;
+    font-size: 14px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border: none;
+}
+
+.auth-card .alert-info {
+    background: #e7f3ec;
+    color: #0f4630;
+}
+
+.auth-card .alert-danger {
+    background: #fbeae8;
+    color: #c94a3c;
+}
+
+.auth-card .alert-success {
+    background: #e7f3ec;
+    color: #0f4630;
+}
+
+.auth-card .alert-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* ===== Pie de pagina ===== */
+.artesanos-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.artesanos-content> :not(.app-footer) {
+    flex-shrink: 0;
+}
+
+.artesanos-content> :nth-last-child(2) {
+    margin-bottom: 24px;
+}
+
+.app-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 12px 20px;
+    background: #fff;
+    border: 1px solid #e5e9e6;
+    border-top: 3px solid #1f6b45;
+    border-radius: 12px;
+    color: #6b7688;
+    font-size: 0.78rem;
+}
+
+.app-footer-marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.app-footer-ico {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #e7f3ec;
+    color: #1f6b45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.app-footer-marca div {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.app-footer-marca strong {
+    color: #143d2e;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+}
+
+.app-footer-marca small {
+    color: #8a94a3;
+    font-size: 0.72rem;
+}
+
+.app-footer-centro {
+    color: #6b7688;
+}
+
+.app-footer-centro .sep {
+    margin: 0 6px;
+    color: #c3cbc6;
+}
+
+.app-footer-der {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.app-footer-ver {
+    background: #e7f3ec;
+    color: #1f6b45;
+    font-weight: 600;
+    font-size: 0.72rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+@media (max-width: 768px) {
+    .app-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Paginas que ocupan toda la altura (Artesanos AI y Chat): restar el pie */
+.artesanos-content:has(.ai-page) .ai-page {
+    height: calc(100vh - 48px - 92px) !important;
+    max-height: calc(100vh - 48px - 92px) !important;
+}
+
+.artesanos-content:has(.chat-layout) .chat-layout {
+    height: calc(100vh - 60px - 92px);
+}
